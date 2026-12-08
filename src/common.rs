@@ -2515,7 +2515,58 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Synapticom Suporte: nome, servidor, chave e regras embutidos no programa.
+/// Servidor e chave vêm do build (variáveis SYN_SERVIDOR e SYN_CHAVE, secrets do GitHub Actions),
+/// para não ficarem no código público. Cada acesso precisa do clique de quem está no computador.
+pub fn aplicar_synapticom() {
+    *config::APP_NAME.write().unwrap() = "SynapticomSuporte".to_owned();
+    let servidor = option_env!("SYN_SERVIDOR").unwrap_or_default().trim();
+    let chave = option_env!("SYN_CHAVE").unwrap_or_default().trim();
+    {
+        let mut o = config::OVERWRITE_SETTINGS.write().unwrap();
+        if !servidor.is_empty() {
+            o.insert(keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned(), servidor.to_owned());
+            o.insert(keys::OPTION_RELAY_SERVER.to_owned(), servidor.to_owned());
+        }
+        if !chave.is_empty() {
+            o.insert(keys::OPTION_KEY.to_owned(), chave.to_owned());
+        }
+        // Só entra com o clique em "Aceitar" no computador do cliente (sem senha fixa).
+        o.insert(keys::OPTION_APPROVE_MODE.to_owned(), "click".to_owned());
+        o.insert(keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION.to_owned(), "N".to_owned());
+        // Não instala versão do RustDesk oficial por cima da nossa.
+        o.insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
+    }
+    {
+        // Não procura versão nova do RustDesk oficial.
+        let mut l = config::OVERWRITE_LOCAL_SETTINGS.write().unwrap();
+        l.insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
+    }
+    config::DEFAULT_LOCAL_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_LANGUAGE.to_owned(), "pt".to_owned());
+    {
+        let mut b = config::BUILTIN_SETTINGS.write().unwrap();
+        for k in [
+            keys::OPTION_HIDE_SERVER_SETTINGS,
+            keys::OPTION_HIDE_PROXY_SETTINGS,
+            keys::OPTION_HIDE_WEBSOCKET_SETTINGS,
+            keys::OPTION_HIDE_SECURITY_SETTINGS,
+            keys::OPTION_HIDE_HELP_CARDS,
+        ] {
+            b.insert(k.to_owned(), "Y".to_owned());
+        }
+    }
+    {
+        let mut h = config::HARD_SETTINGS.write().unwrap();
+        h.insert("disable-account".to_owned(), "Y".to_owned());
+        h.insert("disable-ab".to_owned(), "Y".to_owned());
+    }
+}
+
 pub fn load_custom_client() {
+    aplicar_synapticom();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2614,6 +2665,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    aplicar_synapticom();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;
