@@ -2558,11 +2558,15 @@ pub fn aplicar_synapticom() {
             keys::OPTION_HIDE_SERVER_SETTINGS,
             keys::OPTION_HIDE_PROXY_SETTINGS,
             keys::OPTION_HIDE_WEBSOCKET_SETTINGS,
-            keys::OPTION_HIDE_SECURITY_SETTINGS,
             keys::OPTION_HIDE_HELP_CARDS,
         ] {
             b.insert(k.to_owned(), "Y".to_owned());
         }
+        // No Android não existe o cartão "Acesso sem clique": o menu ⋮ de Compartilhar Tela
+        // (aceitar por senha / senha permanente) fica visível para o técnico ligar o acesso
+        // sem clique no tablet do cliente (pedido 08/12). No computador continua escondido.
+        #[cfg(not(target_os = "android"))]
+        b.insert(keys::OPTION_HIDE_SECURITY_SETTINGS.to_owned(), "Y".to_owned());
     }
     {
         // Endereço e token do ADM para o cartão "Acesso sem clique" (flutter/lib/desktop/widgets/
