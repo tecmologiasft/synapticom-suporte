@@ -2541,6 +2541,8 @@ pub fn aplicar_synapticom() {
         // Não procura versão nova do RustDesk oficial.
         let mut l = config::OVERWRITE_LOCAL_SETTINGS.write().unwrap();
         l.insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
+        // Sem botão de gravar a tela do cliente (o termo diz que a Synapticom não grava).
+        l.insert(keys::OPTION_HIDE_RECORDING_BUTTON.to_owned(), "Y".to_owned());
     }
     config::DEFAULT_LOCAL_SETTINGS
         .write()
@@ -2554,8 +2556,6 @@ pub fn aplicar_synapticom() {
             keys::OPTION_HIDE_WEBSOCKET_SETTINGS,
             keys::OPTION_HIDE_SECURITY_SETTINGS,
             keys::OPTION_HIDE_HELP_CARDS,
-            // Sem botão de gravar a tela do cliente (o termo diz que a Synapticom não grava).
-            keys::OPTION_HIDE_RECORDING_BUTTON,
         ] {
             b.insert(k.to_owned(), "Y".to_owned());
         }
