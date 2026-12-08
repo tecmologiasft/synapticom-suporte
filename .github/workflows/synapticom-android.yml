@@ -1,8 +1,9 @@
 # Synapticom Suporte para Android (celular da equipe e da revenda).
 # Baseado no build-rustdesk-android do flutter-build.yml do RustDesk 1.5.4: só arm64 e armv7.
 # Servidor e chave entram pelos secrets SYN_SERVIDOR e SYN_CHAVE (lidos no src/common.rs, aplicar_synapticom).
-# Assinatura: chave de debug da própria compilação (como o RustDesk faz quando não há chave).
-# Cada compilação tem uma chave diferente; para atualizar no celular, desinstale a versão anterior.
+# Assinatura: chave própria da Synapticom (secrets SYN_ANDROID_KEYSTORE em base64, SYN_ANDROID_KEY_ALIAS,
+# SYN_ANDROID_KEY_PASSWORD; criada em 08/12/2026). Todas as compilações saem com a mesma chave, então a versão
+# nova instala por cima da antiga. Sem os secrets, cai na chave de debug (aí precisa desinstalar antes).
 name: Synapticom Suporte (Android)
 
 on:
@@ -137,10 +138,25 @@ jobs:
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          SYN_ANDROID_KEYSTORE: ${{ secrets.SYN_ANDROID_KEYSTORE }}
+          SYN_ANDROID_KEY_ALIAS: ${{ secrets.SYN_ANDROID_KEY_ALIAS }}
+          SYN_ANDROID_KEY_PASSWORD: ${{ secrets.SYN_ANDROID_KEY_PASSWORD }}
         run: |
           export PATH=/usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH
           sed -i "s/org.gradle.jvmargs=-Xmx1024M/org.gradle.jvmargs=-Xmx2g/g" ./flutter/android/gradle.properties
-          sed -i "s/signingConfigs.release/signingConfigs.debug/g" ./flutter/android/app/build.gradle
+          if [ -n "$SYN_ANDROID_KEYSTORE" ] && [ -n "$SYN_ANDROID_KEY_PASSWORD" ]; then
+            echo "$SYN_ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/synapticom.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/synapticom.jks"
+              echo "storePassword=$SYN_ANDROID_KEY_PASSWORD"
+              echo "keyAlias=${SYN_ANDROID_KEY_ALIAS:-synapticom}"
+              echo "keyPassword=$SYN_ANDROID_KEY_PASSWORD"
+            } > ./flutter/android/key.properties
+            echo "Assinatura: chave Synapticom"
+          else
+            sed -i "s/signingConfigs.release/signingConfigs.debug/g" ./flutter/android/app/build.gradle
+            echo "::warning::Sem a chave Synapticom: assinando com chave de debug"
+          fi
           mkdir -p ./flutter/android/app/src/main/jniLibs/${{ matrix.job.abi }}
           cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${{ matrix.job.libcpp }}/libc++_shared.so ./flutter/android/app/src/main/jniLibs/${{ matrix.job.abi }}/
           cp ./target/${{ matrix.job.target }}/release/liblibrustdesk.so ./flutter/android/app/src/main/jniLibs/${{ matrix.job.abi }}/librustdesk.so
