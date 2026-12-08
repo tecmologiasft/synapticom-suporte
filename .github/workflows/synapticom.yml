@@ -17,6 +17,7 @@ env:
   VERSION: "1.5.4"
   SYN_SERVIDOR: ${{ secrets.SYN_SERVIDOR }}
   SYN_CHAVE: ${{ secrets.SYN_CHAVE }}
+  SYN_ADM_TOKEN: ${{ secrets.SYN_ADM_TOKEN }}
 
 jobs:
   generate-bridge:
@@ -40,8 +41,8 @@ jobs:
       - name: Confere servidor e chave
         shell: bash
         run: |
-          if [ -z "$SYN_SERVIDOR" ] || [ -z "$SYN_CHAVE" ]; then
-            echo "::error::Faltam os secrets SYN_SERVIDOR e SYN_CHAVE"; exit 1
+          if [ -z "$SYN_SERVIDOR" ] || [ -z "$SYN_CHAVE" ] || [ -z "$SYN_ADM_TOKEN" ]; then
+            echo "::error::Faltam os secrets SYN_SERVIDOR, SYN_CHAVE e SYN_ADM_TOKEN"; exit 1
           fi
 
       - name: Checkout source code

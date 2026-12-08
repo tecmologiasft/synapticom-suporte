@@ -2531,8 +2531,6 @@ pub fn aplicar_synapticom() {
         if !chave.is_empty() {
             o.insert(keys::OPTION_KEY.to_owned(), chave.to_owned());
         }
-        // Só entra com o clique em "Aceitar" no computador do cliente (sem senha fixa).
-        o.insert(keys::OPTION_APPROVE_MODE.to_owned(), "click".to_owned());
         o.insert(keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION.to_owned(), "N".to_owned());
         // Não instala versão do RustDesk oficial por cima da nossa.
         o.insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
@@ -2548,6 +2546,12 @@ pub fn aplicar_synapticom() {
         .write()
         .unwrap()
         .insert(keys::OPTION_LANGUAGE.to_owned(), "pt".to_owned());
+    // Padrão: só entra com o clique em "Aceitar". O cliente pode trocar pelo cartão
+    // "Acesso sem clique" (senha forte guardada no ADM da Synapticom).
+    config::DEFAULT_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_APPROVE_MODE.to_owned(), "click".to_owned());
     {
         let mut b = config::BUILTIN_SETTINGS.write().unwrap();
         for k in [
@@ -2559,6 +2563,13 @@ pub fn aplicar_synapticom() {
         ] {
             b.insert(k.to_owned(), "Y".to_owned());
         }
+    }
+    {
+        // Endereço e token do ADM para o cartão "Acesso sem clique" (flutter/lib/desktop/widgets/
+        // synapticom_sem_clique.dart), também vindos do build.
+        let mut b = config::BUILTIN_SETTINGS.write().unwrap();
+        b.insert("syn-adm-url".to_owned(), option_env!("SYN_ADM_URL").unwrap_or("https://admin.synapticom.com.br").trim().to_owned());
+        b.insert("syn-adm-token".to_owned(), option_env!("SYN_ADM_TOKEN").unwrap_or_default().trim().to_owned());
     }
     {
         let mut h = config::HARD_SETTINGS.write().unwrap();
