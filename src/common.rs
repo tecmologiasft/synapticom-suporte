@@ -2554,6 +2554,8 @@ pub fn aplicar_synapticom() {
             keys::OPTION_HIDE_WEBSOCKET_SETTINGS,
             keys::OPTION_HIDE_SECURITY_SETTINGS,
             keys::OPTION_HIDE_HELP_CARDS,
+            // Sem botão de gravar a tela do cliente (o termo diz que a Synapticom não grava).
+            keys::OPTION_HIDE_RECORDING_BUTTON,
         ] {
             b.insert(k.to_owned(), "Y".to_owned());
         }
