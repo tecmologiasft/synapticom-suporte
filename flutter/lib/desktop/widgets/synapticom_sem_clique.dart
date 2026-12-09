@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -20,6 +21,19 @@ import 'package:http/http.dart' as http;
 
 const _azul = Color(0xFF111F9E);
 const _cinza = Color(0xFF475569);
+
+// No Android o mesmo cartão fica na aba Compartilhar Tela (mobile/pages/server_page.dart).
+String get _oQue => isAndroid ? 'aparelho' : 'computador';
+
+Future<String> _nomeDoAparelho() async {
+  if (!isAndroid) return Platform.localHostname;
+  try {
+    final a = await DeviceInfoPlugin().androidInfo;
+    return '${a.manufacturer} ${a.model}'.trim();
+  } catch (_) {
+    return 'Android';
+  }
+}
 
 String _aleatorio(int tamanho) {
   const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -72,8 +86,8 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
         'segredo': await _segredoDoDispositivo(),
         'sem_clique': semClique,
         if (senha != null) 'senha': senha,
-        'computador': Platform.localHostname,
-        'usuario_windows': Platform.environment['USERNAME'] ?? '',
+        'computador': await _nomeDoAparelho(),
+        'usuario_windows': isAndroid ? '' : (Platform.environment['USERNAME'] ?? ''),
         'versao': await bind.mainGetVersion(),
       });
       final r = await http
@@ -102,15 +116,15 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Permitir acesso sem clique?'),
-        content: const SizedBox(
+        content: SizedBox(
           width: 420,
           child: Text(
-            'O suporte da Synapticom vai poder entrar neste computador sem ninguém clicar em Aceitar, '
-            'por exemplo fora do horário, com o computador sozinho.\n\n'
+            'O suporte da Synapticom vai poder entrar neste $_oQue sem ninguém tocar em Aceitar, '
+            'por exemplo fora do horário, com o $_oQue sozinho.\n\n'
             'O programa cria uma senha forte e manda só para o sistema da Synapticom, onde fica guardada '
-            'com registro de quem a usa. Enquanto alguém estiver conectado, a janela do programa mostra quem é.\n\n'
+            'com registro de quem a usa. Enquanto alguém estiver conectado, o programa mostra quem é.\n\n'
             'Você pode desligar a qualquer momento por este mesmo cartão.',
-            style: TextStyle(height: 1.45),
+            style: const TextStyle(height: 1.45),
           ),
         ),
         actions: [
@@ -127,7 +141,7 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
     final senha = _aleatorio(20);
     var erro = '';
     if (!await bind.mainSetPermanentPasswordWithResult(password: senha)) {
-      erro = 'Não foi possível criar a senha neste computador.';
+      erro = 'Não foi possível criar a senha neste $_oQue.';
     } else {
       erro = await _avisarAdm(true, senha);
       if (erro.isEmpty) {
@@ -165,7 +179,7 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (!bind.mainIsInstalled() || _ligado == null) return const Offstage();
+    if ((!isAndroid && !bind.mainIsInstalled()) || _ligado == null) return const Offstage();
     final ligado = _ligado!;
     return Container(
       margin: const EdgeInsets.only(top: 12),
@@ -189,7 +203,7 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
           Text(
             ligado
                 ? 'Ligado: o suporte da Synapticom entra sem você clicar. Desligue quando quiser.'
-                : 'Desligado: cada acesso precisa do seu clique em Aceitar.',
+                : 'Desligado: cada acesso precisa que alguém toque em Aceitar.',
             style: const TextStyle(color: _cinza, fontSize: 12, height: 1.4),
           ),
           if (_aviso.isNotEmpty)

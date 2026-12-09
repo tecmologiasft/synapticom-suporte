@@ -14,6 +14,7 @@ import '../../consts.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
 import '../../utils/android_documents.dart';
+import '../../desktop/widgets/synapticom_sem_clique.dart';
 import 'home_page.dart';
 
 class ServerPage extends StatefulWidget implements PageShape {
@@ -216,6 +217,11 @@ class _ServerPageState extends State<ServerPage> {
                             : ServiceNotRunningNotification(),
                         const ConnectionManager(),
                         const PermissionChecker(),
+                        // Synapticom: acesso sem clique (senha forte guardada só no ADM).
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12.0),
+                          child: SynapticomSemCliqueCard(),
+                        ),
                         SizedBox.fromSize(size: const Size(0, 15.0)),
                       ],
                     ),
