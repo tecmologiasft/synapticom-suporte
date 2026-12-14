@@ -129,7 +129,12 @@ class _SynapticomSemCliqueCardState extends State<SynapticomSemCliqueCard> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          ElevatedButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Permitir')),
+          ElevatedButton(
+            // Azul cheio com texto branco: no tema escuro o padrão ficava sem contraste.
+            style: ElevatedButton.styleFrom(backgroundColor: _azul, foregroundColor: Colors.white),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Permitir'),
+          ),
         ],
       ),
     );

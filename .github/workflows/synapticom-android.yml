@@ -1,5 +1,5 @@
 # Synapticom Suporte para Android (celular da equipe e da revenda).
-# Baseado no build-rustdesk-android do flutter-build.yml do RustDesk 1.5.4: só arm64 e armv7.
+# Baseado no build-rustdesk-android do flutter-build.yml do RustDesk 1.5.5: só arm64 e armv7.
 # Servidor e chave entram pelos secrets SYN_SERVIDOR e SYN_CHAVE (lidos no src/common.rs, aplicar_synapticom).
 # Assinatura: chave própria da Synapticom (secrets SYN_ANDROID_KEYSTORE em base64, SYN_ANDROID_KEY_ALIAS,
 # SYN_ANDROID_KEY_PASSWORD; criada em 08/12/2026). Todas as compilações saem com a mesma chave, então a versão
@@ -19,7 +19,7 @@ env:
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VCPKG_BINARY_SOURCES: "clear"
   NDK_VERSION: "r28c"
-  VERSION: "1.5.4"
+  VERSION: "1.5.5"
   SYN_SERVIDOR: ${{ secrets.SYN_SERVIDOR }}
   SYN_CHAVE: ${{ secrets.SYN_CHAVE }}
   SYN_ADM_TOKEN: ${{ secrets.SYN_ADM_TOKEN }}

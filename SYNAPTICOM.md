@@ -1,9 +1,9 @@
 # Synapticom Suporte
 
-Versão modificada do [RustDesk](https://github.com/rustdesk/rustdesk) 1.5.4, distribuída sob a mesma
+Versão modificada do [RustDesk](https://github.com/rustdesk/rustdesk) 1.5.5, distribuída sob a mesma
 licença AGPL-3.0 (ver `LICENCE`). O código original é de Purslane Tech Pte. Ltd. e colaboradores.
 
-## O que mudou em relação ao RustDesk 1.5.4
+## O que mudou em relação ao RustDesk 1.5.5
 
 - `src/common.rs` (`aplicar_synapticom`): nome do programa, servidor e chave embutidos
   (vêm do build, pelas variáveis `SYN_SERVIDOR` e `SYN_CHAVE`), acesso só com o clique de
